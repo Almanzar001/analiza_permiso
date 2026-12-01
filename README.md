@@ -40,7 +40,7 @@ Una aplicación web moderna para análisis automatizado de permisos ambientales 
 | **Tailwind CSS** | 3.x | Framework CSS |
 | **Leaflet** | 1.9.x | Mapas interactivos |
 | **OpenRouter API** | - | Procesamiento IA |
-| **Llama 3.2 Vision** | - | Análisis de documentos |
+| **Gemini 2.5 Flash Lite** | - | Análisis de documentos (visión) |
 
 ## 📋 Requisitos Previos
 
@@ -68,6 +68,8 @@ cp .env.example .env
 
 # Editar .env y agregar tu API key (SIN prefijo VITE_: la usa solo el servidor)
 OPENROUTER_API_KEY=tu_api_key_de_openrouter
+# Opcional. Si no se define, el servidor usa google/gemini-2.5-flash-lite.
+# OPENROUTER_MODEL=google/gemini-2.5-flash-lite
 ```
 
 ### 4. Ejecutar en desarrollo
@@ -135,6 +137,10 @@ Esta aplicación está específicamente optimizada para permisos del:
 # Requerido (SOLO servidor, nunca prefijo VITE_)
 OPENROUTER_API_KEY=sk-or-v1-xxxxx
 
+# Opcional (SOLO servidor). Predeterminado: google/gemini-2.5-flash-lite
+# $0.10 entrada / $0.40 salida por millón de tokens. No hace falta definirla.
+OPENROUTER_MODEL=google/gemini-2.5-flash-lite
+
 # Opcional (frontend)
 VITE_APP_TITLE=Analiza Permiso SENPA
 ```
@@ -145,10 +151,17 @@ VITE_APP_TITLE=Analiza Permiso SENPA
 > de `server.js`, que reenvía la petición añadiendo la key desde el entorno
 > del servidor.
 
-### Modelos IA Soportados
-- `meta-llama/llama-3.2-90b-vision-instruct` (Recomendado)
-- `anthropic/claude-3.5-sonnet`
-- `openai/gpt-4-vision-preview`
+### Modelo de IA
+
+Todas las llamadas pasan por `server.js`, que fija el modelo en
+`OPENROUTER_MODEL`. Si esa variable no está definida, el predeterminado es
+`google/gemini-2.5-flash-lite` (visión, archivos e imágenes, salida de texto
+JSON; $0.10 / $0.40 por millón de tokens de entrada / salida).
+
+Alternativas vigentes en OpenRouter, por si quieres cambiar la variable:
+
+- `qwen/qwen3.7-flash` — más barata ($0.03 / $0.13 por millón). Acepta imágenes.
+- `google/gemini-3.1-flash-lite` — más capaz ($0.25 / $1.50 por millón). Acepta imágenes y PDF.
 
 ## 📈 Roadmap
 

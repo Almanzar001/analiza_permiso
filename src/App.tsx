@@ -5,6 +5,7 @@ import DateAnalysis from './components/DateAnalysis'
 import PolygonCreator from './components/PolygonCreator'
 import PolygonMapView from './components/PolygonMapView'
 import AIService from './services/aiService'
+import { DEFAULT_OPENROUTER_MODEL } from './config/openrouterModel.js'
 import CoordinateUtils from './utils/coordinateUtils'
 import type { AnalysisResult, DateAnalysisResult, PolygonData } from './types'
 
@@ -16,7 +17,7 @@ function App() {
   const [polygonData, setPolygonData] = useState<PolygonData | null>(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [analysisType, setAnalysisType] = useState<AnalysisType>('location')
-  const selectedModel = 'google/gemini-2.5-flash'
+  const selectedModel = DEFAULT_OPENROUTER_MODEL
 
   const handleFileAnalysis = async (files: File[]) => {
     setIsAnalyzing(true)

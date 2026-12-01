@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import FileUpload from './FileUpload'
 import AIService, { AIServiceError } from '../services/aiService'
+import { DEFAULT_OPENROUTER_MODEL } from '../config/openrouterModel.js'
 import type { PolygonData } from '../types'
 import type { PolygonAnalysisResponse } from '../services/aiService'
 
@@ -15,7 +16,7 @@ interface PolygonCreatorProps {
 
 const PolygonCreator = ({ onPolygonCreate }: PolygonCreatorProps) => {
   const [isAnalyzing, setIsAnalyzing] = useState(false)
-  const selectedModel = 'google/gemini-2.5-flash'
+  const selectedModel = DEFAULT_OPENROUTER_MODEL
 
   const handleFileAnalysis = async (files: File[]) => {
     setIsAnalyzing(true)

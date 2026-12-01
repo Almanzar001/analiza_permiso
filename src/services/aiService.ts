@@ -1,3 +1,5 @@
+import { DEFAULT_OPENROUTER_MODEL } from '../config/openrouterModel.js'
+
 interface PermitAnalysisResponse {
   location: {
     utm_coordinates: { x: number; y: number; zone: string }
@@ -87,37 +89,39 @@ class AIService {
     return new AIServiceError(`OpenRouter API error: ${status} - ${errorText}`, 'UNKNOWN')
   }
 
-  // Available models on OpenRouter for document analysis
+  // Live OpenRouter models suitable for this app (image input + JSON text).
+  // Prices are USD per million tokens. The server forces OPENROUTER_MODEL
+  // (default DEFAULT_OPENROUTER_MODEL) on every request.
   getAvailableModels(): ModelOption[] {
     return [
       {
+        id: DEFAULT_OPENROUTER_MODEL,
+        name: 'Gemini 2.5 Flash Lite (default)',
+        description: 'Low-cost vision model for coordinate and permit extraction. Image and file input, JSON output.',
+        pricing: { prompt: 0.1, completion: 0.4 }
+      },
+      {
+        id: 'qwen/qwen3.7-flash',
+        name: 'Qwen3.7 Flash',
+        description: 'Cheaper image+text alternative. Set OPENROUTER_MODEL to use it.',
+        pricing: { prompt: 0.03, completion: 0.13 }
+      },
+      {
+        id: 'google/gemini-3.1-flash-lite',
+        name: 'Gemini 3.1 Flash Lite',
+        description: 'Newer and stronger Flash Lite with image and PDF input. Set OPENROUTER_MODEL to use it.',
+        pricing: { prompt: 0.25, completion: 1.5 }
+      },
+      {
         id: 'openai/gpt-4o',
-        name: 'GPT-4o (Recommended)',
-        description: 'Best balance of cost/performance. Excellent OCR and document understanding',
+        name: 'GPT-4o',
+        description: 'Higher-quality document understanding at a much higher price. Set OPENROUTER_MODEL to use it.',
         pricing: { prompt: 2.5, completion: 10 }
-      },
-      {
-        id: 'anthropic/claude-3.5-sonnet',
-        name: 'Claude 3.5 Sonnet',
-        description: 'Excellent for document analysis and structured data extraction',
-        pricing: { prompt: 3, completion: 15 }
-      },
-      {
-        id: 'google/gemini-2.0-flash-exp:free',
-        name: 'Gemini 2.0 Flash (Free)',
-        description: 'Free but may have rate limits during peak times',
-        pricing: { prompt: 0, completion: 0 }
-      },
-      {
-        id: 'anthropic/claude-3-opus',
-        name: 'Claude 3 Opus',
-        description: 'Most capable for complex documents (expensive)',
-        pricing: { prompt: 15, completion: 75 }
       }
     ]
   }
 
-  async analyzePermitDocument(file: File, selectedModel = 'openai/gpt-4o'): Promise<PermitAnalysisResponse> {
+  async analyzePermitDocument(file: File, selectedModel = DEFAULT_OPENROUTER_MODEL): Promise<PermitAnalysisResponse> {
     let content: any
     
     try {
@@ -235,7 +239,7 @@ class AIService {
     }
   }
 
-  async analyzeMultipleFilesSeparately(files: File[], selectedModel = 'openai/gpt-4o'): Promise<PermitAnalysisResponse> {
+  async analyzeMultipleFilesSeparately(files: File[], selectedModel = DEFAULT_OPENROUTER_MODEL): Promise<PermitAnalysisResponse> {
     console.log('📋 Analizando cada archivo por separado...')
     
     const results: PermitAnalysisResponse[] = []
@@ -304,7 +308,7 @@ class AIService {
     return combined
   }
 
-  async analyzeMultipleFiles(files: File[], selectedModel = 'openai/gpt-4o'): Promise<PermitAnalysisResponse> {
+  async analyzeMultipleFiles(files: File[], selectedModel = DEFAULT_OPENROUTER_MODEL): Promise<PermitAnalysisResponse> {
     // Process all files and create a comprehensive message
     const fileContents: Array<{content: string, type: string, name: string}> = []
     
@@ -626,7 +630,7 @@ PRIORIDAD: Precisión en fechas (crítico para vigencia del permiso)`
     ]
   }
 
-  async analyzeDateDocument(file: File, selectedModel = 'openai/gpt-4o'): Promise<DateAnalysisResponse> {
+  async analyzeDateDocument(file: File, selectedModel = DEFAULT_OPENROUTER_MODEL): Promise<DateAnalysisResponse> {
     let content: any
     
     try {
@@ -868,7 +872,7 @@ FORMATO: Fechas YYYY-MM-DD, números directos (no strings para days), null para 
     }
   }
 
-  async analyzePolygonDocument(file: File, selectedModel = 'openai/gpt-4o'): Promise<PolygonAnalysisResponse> {
+  async analyzePolygonDocument(file: File, selectedModel = DEFAULT_OPENROUTER_MODEL): Promise<PolygonAnalysisResponse> {
     let content: any
 
     try {

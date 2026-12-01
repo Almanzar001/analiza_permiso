@@ -1,11 +1,13 @@
 import express from 'express'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { resolveOpenRouterModel } from './src/config/openrouterModel.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
 const PORT = process.env.PORT || 4173
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
+const OPENROUTER_MODEL = resolveOpenRouterModel()
 
 app.use(express.json({ limit: '50mb' }))
 
@@ -25,7 +27,10 @@ app.post('/api/openrouter/chat-completions', async (req, res) => {
         'HTTP-Referer': req.headers.origin || 'https://analiza-permiso',
         'X-Title': 'Analiza Permiso App'
       },
-      body: JSON.stringify(req.body)
+      // The model is chosen here so a stale client bundle cannot keep calling a
+      // retired id. Override with the OPENROUTER_MODEL env var; otherwise the
+      // shared default in src/config/openrouterModel.js is used.
+      body: JSON.stringify({ ...(req.body ?? {}), model: OPENROUTER_MODEL })
     })
 
     const data = await upstream.json()
@@ -63,4 +68,5 @@ app.get('*', (req, res) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Servidor escuchando en el puerto ${PORT}`)
   console.log(`OPENROUTER_API_KEY detectada: ${OPENROUTER_API_KEY ? 'sí (' + OPENROUTER_API_KEY.slice(0, 10) + '...)' : 'NO — falta configurarla en el entorno'}`)
+  console.log(`Modelo OpenRouter: ${OPENROUTER_MODEL}${process.env.OPENROUTER_MODEL ? ' (OPENROUTER_MODEL)' : ' (predeterminado)'}`)
 })
